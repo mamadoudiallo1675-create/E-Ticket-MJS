@@ -1,0 +1,37 @@
+// Parcours en ligne (fournisseur simulé) : Orange en ligne -> page de simulation -> succès -> billet.
+const { chromium } = require('playwright');
+const BASE = 'http://127.0.0.1:3456';
+let pass = 0, fail = 0;
+const ok = (n, c, extra = '') => { c ? pass++ : fail++; console.log((c ? '  ✔ ' : '  ✘ ') + n + (c ? '' : ' ' + extra)); };
+(async () => {
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--proxy-server=direct://', '--proxy-bypass-list=*'] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(BASE + '/', { waitUntil: 'load' });
+  await page.locator('#grille .card', { hasText: 'Mali – Test' }).locator('button.btn').click();
+  await page.waitForSelector('#dialog #op');
+  await page.click('.trib[data-i="1"]');
+  await page.selectOption('#op', 'orange');
+  const note = await page.locator('#dialog .note').nth(1).textContent();
+  ok('paiement en ligne : consigne de redirection affichée', /démonstration|redirigé|page de paiement/i.test(note), note);
+  await page.fill('#tel', '70333999');
+  await page.click('#pay');
+  await page.waitForTimeout(3000);
+  ok('redirection vers la page de paiement de l\'opérateur', /\/sandbox\/pay\/CMD-/.test(page.url()), page.url());
+  const ref = (page.url().match(/CMD-[A-Z0-9]{8}/) || [])[0];
+  await page.click('text=Simuler un paiement réussi');
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(2500);
+  ok('retour sur le site après paiement', /127\.0\.0\.1:3456\/(\?|$)/.test(page.url()), page.url());
+  const list = await (await fetch(BASE + '/api/admin/commandes-manuelles', { headers: { 'x-api-key': 'cle-test-123' } })).json();
+  ok('une commande en ligne n\'apparaît pas dans les paiements manuels', !list.some(c => c.ref === ref));
+  await page.click('#site-menu a[href="/#billets"]').catch(() => {});
+  await page.waitForTimeout(1500);
+  const txt = await page.textContent('body');
+  ok('la commande en ligne payée produit un billet', /Payé|Rangée|Placement libre/.test(txt));
+  ok('aucune erreur JavaScript', errors.length === 0, errors.join(' | '));
+  await browser.close();
+  console.log(`\n${pass} vérification(s) réussie(s), ${fail} échec(s)`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
