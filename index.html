@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="et-pay-backend" content="server"><!-- « netlify » pour l'hébergement Netlify (fonctions initier_paiement / webhook_cinetpay) -->
+<meta name="description" content="Billetterie officielle du Ministère de la Jeunesse et des Sports du Mali : consultez les affiches, réservez vos billets et payez par Mobile Money.">
+<meta name="theme-color" content="#087a33">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_ML"><meta property="og:site_name" content="E-Ticket Mali">
+<meta property="og:title" content="E-Ticket Mali – Billetterie des événements sportifs"><meta property="og:description" content="Billetterie officielle du Ministère de la Jeunesse et des Sports du Mali : consultez les affiches, réservez vos billets et payez par Mobile Money."><meta property="og:image" content="img/sports/football/3.svg">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<title>E-Ticket Mali – Billetterie des événements sportifs</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="vendor/qr.js"></script>
+<script src="js/sport-images.js"></script>
+<script src="js/common.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/cinetpay-checkout.js"></script>
+<style>
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}
+.hero{background:linear-gradient(135deg,#075f28,#0a8f3c);color:#fff;border-radius:16px;padding:32px 28px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:var(--jaune);opacity:.25}
+.hero h1{font-size:clamp(1.5rem,4vw,2.2rem);max-width:640px}
+.hero p{margin-top:10px;max-width:620px;opacity:.92}
+h2{font-size:1.3rem;margin-bottom:14px}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1px solid var(--btn);background:#fff;color:var(--btn);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:.9rem;font-weight:600;transition:background .15s}
+.chip:hover{background:var(--btn-teinte)}
+.chip.on{background:var(--btn);color:#fff;border-color:var(--btn)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:var(--carte);border:1px solid var(--bord);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.affiche{aspect-ratio:4/5;color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.affiche .tag{align-self:flex-start;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:999px;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase}
+.affiche .vs{font-size:1.7rem;font-weight:800;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.affiche .vs span{display:block;font-size:.95rem;font-weight:600;opacity:.9;margin:4px 0}
+.affiche .lieu{font-size:.85rem;opacity:.95}
+.corps{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.prix{font-weight:700}
+.corps .btn{margin-top:auto}
+.dispo{height:6px;background:#e9ebe4;border-radius:4px;overflow:hidden}
+.dispo i{display:block;height:100%;background:var(--jaune)}
+.tribunes{display:grid;gap:8px}
+.trib{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--bord);border-radius:10px;padding:10px 12px;cursor:pointer}
+.trib.on{border-color:var(--vert);background:#eaf7ee}
+.trib.off{opacity:.45;cursor:not-allowed}
+.qte{display:flex;align-items:center;gap:12px}
+.qte button{width:38px;height:38px;border-radius:10px;border:1px solid var(--btn);background:#fff;color:var(--btn);font-size:1.2rem;font-weight:700;cursor:pointer}.qte button:hover{background:var(--btn-teinte)}
+.total{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800;margin:18px 0 4px;padding-top:14px;border-top:1px dashed var(--bord)}
+.billet{background:#fff;border:1px solid var(--bord);border-radius:14px;display:grid;grid-template-columns:1fr 150px;overflow:hidden;margin-bottom:14px}
+.billet .info{padding:16px 18px}
+.billet .info h4{font-size:1.05rem}
+.billet .qr{background:#fafaf6;border-left:2px dashed var(--bord);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:6px;font-size:.7rem;color:var(--gris);text-align:center;word-break:break-all}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#e3f5e9;color:#0a6b2d}
+th,td{padding:10px 12px;text-align:left;font-size:.9rem;border-bottom:1px solid var(--bord)}
+th{background:#f0f2ea}
+.vide{background:#fff;border:1px dashed var(--bord);border-radius:14px;padding:36px;text-align:center;color:var(--gris)}
+.aide{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.aide .bloc{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:18px}
+details{border-bottom:1px solid var(--bord);padding:10px 0}summary{cursor:pointer;font-weight:600}
+.siege{font-weight:700;color:#0a6b2d}.siege.libre{color:var(--gris);font-weight:600}
+.manuel{background:#f6fbf7;border:1px solid #cfe9d6;border-radius:14px;padding:16px 18px;margin-top:6px;line-height:1.5}
+.manuel .montant{font-size:1.2rem;font-weight:800}
+.manuel .numero{font-size:1.5rem;font-weight:800;letter-spacing:.06em;margin:4px 0}
+.ref{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:1rem}
+@media(max-width:560px){.billet{grid-template-columns:1fr}.billet .qr{border-left:0;border-top:2px dashed var(--bord)}}
+</style>
+</head>
+<body class="fond">
+
+<main>
+<section id="p-accueil">
+  <div class="hero hero-img">
+    <h1>Réservez vos places pour les matchs des Aigles du Mali et les compétitions nationales</h1>
+    <p>Choisissez votre rencontre et votre tribune, payez par Mobile Money (Wave, Moov Money, Orange Money), puis recevez votre billet en QR code après vérification du paiement.</p>
+    <div class="hero-sports" id="hero-sports"></div>
+  </div>
+  <h2 id="t-affiches">Affiches à l'honneur</h2>
+  <button class="chip car-pause" id="car-pause" type="button" aria-pressed="false">⏸ Mettre en pause le défilement des images</button>
+  <div class="filtres" id="filtres"></div>
+  <div class="grille" id="grille"></div>
+  <div id="autres"><h2 class="sports-titre">Autres affiches</h2>
+  <p class="sports-intro">Sports et événements dont la billetterie ouvrira prochainement : dès que les réservations sont ouvertes, l'affiche passe automatiquement dans « Affiches à l'honneur ».</p>
+  <div class="sports-grid" id="sports-grid"></div></div>
+</section>
+
+<section id="p-billets" class="hidden"><h2>Mes billets (M-Ticket)</h2><p class="meta" style="margin-bottom:14px">Présentez le QR code depuis votre téléphone aux bornes de contrôle du stade.</p><details id="recup" class="hidden" style="background:#fff;border:1px solid var(--bord);border-radius:14px;padding:14px 16px;margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Retrouver mes billets sur cet appareil (par SMS)</summary>
+  <div id="rec-1"><label for="rec-tel">Numéro de téléphone utilisé pour le paiement</label><input id="rec-tel" inputmode="tel" placeholder="8 chiffres"><div class="row"><button class="btn" id="rec-send">Recevoir un code par SMS</button></div></div>
+  <div id="rec-2" class="hidden"><label for="rec-code">Code reçu par SMS (6 chiffres)</label><input id="rec-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="row"><button class="btn sec" id="rec-back">Retour</button><button class="btn" id="rec-verify">Valider</button></div></div>
+  <p class="note" id="rec-msg"></p></details>
+  <div id="liste-billets"></div></section>
+<section id="p-historique" class="hidden"><h2>Historique des transactions</h2><div id="liste-histo"></div></section>
+<section id="p-aide" class="hidden"><h2>Support / Aide</h2>
+  <div class="aide">
+    <div class="bloc"><h3 style="margin-bottom:8px">Contacter le service client</h3>
+      <label for="s-tel" style="margin-top:0">Votre numéro</label><input id="s-tel" placeholder="Ex. 70 00 00 00">
+      <label for="s-msg">Votre message</label><textarea id="s-msg" rows="4" style="width:100%;padding:10px;border:1px solid #cfd3c8;border-radius:10px;font:inherit" placeholder="Décrivez votre problème…"></textarea>
+      <div class="row"><button class="btn" id="s-send">Envoyer</button></div><p class="note" id="s-ok"></p>
+    </div>
+    <div class="bloc"><h3 style="margin-bottom:8px">Questions fréquentes</h3>
+      <details><summary>Comment retrouver mon billet ?</summary><p class="meta">Rendez-vous dans « Mes billets » ou « Historique » : vos billets restent disponibles même si vous fermez l'application.</p></details>
+      <details><summary>Quels moyens de paiement ?</summary><p class="meta">Paiement manuel : Wave, Moov Money ou Orange Money. Vous envoyez le montant au numéro indiqué, puis vous confirmez sur WhatsApp avec la référence de votre commande.</p></details>
+      <details><summary>Combien de temps avant de recevoir mon billet ?</summary><p class="meta">Le ministère vérifie votre paiement manuel avant d'émettre le billet. Le délai maximum est indiqué sur la page de votre réservation.</p></details>
+      <details><summary>Où sont indiquées ma rangée et ma place ?</summary><p class="meta">Sur votre billet, lorsque la tribune est numérotée. Sinon, le placement est libre.</p></details>
+      <details><summary>Que présenter à l'entrée ?</summary><p class="meta">Le QR code de votre billet, sur votre téléphone, devant la borne de contrôle.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+
+<div class="modal" id="modal"><div class="dialog" id="dialog"></div></div>
+
+<script src="js/app-index.js"></script>
+</body>
+</html>

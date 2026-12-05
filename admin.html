@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administration E-Ticket</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/common.js"></script>
+<script src="js/boot.js"></script>
+<style>
+header.sub{background:#fff;border-bottom:1px solid var(--bord);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header.sub b{margin-right:auto}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;border-radius:6px 6px 0 0;font:inherit;font-weight:600;color:var(--menu);cursor:pointer;transition:color .15s,background .15s,border-color .15s}
+nav button:hover{background:var(--btn-teinte);color:var(--btn-h)}
+nav button.on{background:none;color:var(--btn);border-bottom-color:var(--btn);font-weight:700}
+nav button:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+main{max-width:1000px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:1.15rem;margin-bottom:10px}h3{font-size:1rem}
+label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cfd3c8;border-radius:8px;font:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--bord)}th{background:#f0f2ea}
+td input{padding:5px 7px;width:90px}
+.meta{color:var(--gris);font-size:.85rem}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#e3f5e9;color:#0a6b2d}
+.pill.w{background:#fff1d6;color:#8a5a00}
+.msg{margin-top:8px;font-size:.88rem;min-height:1.2em}.msg.e{color:var(--rouge)}.msg.o{color:var(--vert)}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.kpi div{background:#f6f7f2;border-radius:8px;padding:6px 10px;font-size:.85rem}.kpi b{display:block;font-size:1.05rem}
+.tr-new{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-top:6px}
+@media(max-width:560px){.tr-new{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="sub"><b>Administration</b>
+  <nav id="nav" class="hidden">
+    <button data-p="events" class="on">Événements</button><button data-p="new">Publier un match</button><button data-p="manuel">Paiements manuels</button>
+    <button data-p="refunds">Remboursements</button><button data-p="stats">Statistiques</button><button data-p="support">Support</button><button data-p="audit">Journal</button><button data-p="activity">Activité en direct</button><button data-p="staff">Personnel</button><button data-p="bases">Bases de données</button>
+  </nav>
+  <button class="b sec hidden" id="out">Quitter</button>
+</header>
+<main>
+<h1 class="sr-only">Administration E-Ticket Mali</h1>
+<section id="login" class="card" style="max-width:420px;margin:40px auto">
+  <h2>Connexion</h2><label>Clé administrateur</label><input id="key" type="password" autocomplete="off" aria-label="Clé administrateur">
+  <div class="msg e" id="e-login"></div><div class="row"><button class="b" id="b-login">Entrer</button></div>
+</section>
+
+<section id="p-events" class="hidden"><div id="events"></div></section>
+
+<section id="p-new" class="hidden"><div class="card">
+  <h2 id="form-title">Publier un événement</h2>
+  <div class="grid">
+    <div><label>Sport</label><select id="f-sport" aria-label="Sport"></select></div>
+    <div><label>Titre</label><input id="f-titre" placeholder="Mali – Rwanda"></div>
+    <div><label>Sous-titre</label><input id="f-adv" placeholder="Éliminatoires CAN 2027 · J3"></div>
+    <div><label>Lieu</label><input id="f-lieu" placeholder="Stade du 26 Mars, Bamako"></div>
+    <div><label>Date et heure (heure du Mali)</label><input id="f-date" type="datetime-local" aria-label="Date et heure de l'événement"></div>
+    <div><label>Horaire</label><select id="f-conf" aria-label="Horaire confirmé ou à confirmer"><option value="1">Confirmé</option><option value="0">À confirmer</option></select></div>
+  </div>
+  <label>Tribunes (laisser vide pour ouvrir la billetterie plus tard)</label>
+  <div id="f-trs"></div>
+  <div class="row"><button class="b sec" id="add-tr" type="button">+ Ajouter une tribune</button></div>
+  <div class="msg" id="e-new"></div>
+  <div class="row"><button class="b" id="b-pub">Publier</button></div>
+</div></section>
+
+<section id="p-manuel" class="hidden"><div class="card">
+  <h2>Paiements manuels à valider</h2>
+  <p class="meta">Avant de valider, vérifiez dans votre compte Wave, Moov Money ou Orange Money (ou dans les messages WhatsApp) que le montant exact a bien été reçu. Dès que le paiement est constaté, validez : les billets sont émis immédiatement. La référence de la transaction est facultative mais recommandée.</p>
+  <div class="row"><button class="b sec" id="m-rafraichir">Actualiser</button></div>
+  <div id="manuel" style="overflow-x:auto;margin-top:10px"></div>
+</div></section>
+
+<section id="p-refunds" class="hidden"><div class="card"><h2>Remboursements à effectuer</h2>
+  <p class="meta">Paiements reçus alors que les places n'étaient plus disponibles. Remboursez via l'opérateur, puis marquez la commande.</p><div id="refunds"></div></div></section>
+
+<section id="p-stats" class="hidden"><div class="card"><h2>Statistiques</h2><div id="stats"></div></div></section>
+<section id="p-audit" class="hidden"><div class="card"><h2>Journal des actions</h2><p class="meta">Chaque modification de match, de tarif, de stock ou de remboursement est enregistrée avec la clé utilisée. Le journal ne peut être ni modifié ni effacé depuis l'application.</p><div id="audit"></div></div></section>
+<section id="p-activity" class="hidden"><div class="card"><h2>Activité des utilisateurs <span class="pill" id="live-pill">⇄ temps réel</span></h2>
+  <p class="meta">Toutes les actions (visiteurs, contrôle, administration) sont enregistrées dans la base de données du serveur et apparaissent ici instantanément. Le journal est en lecture seule.</p>
+  <div class="kpi" id="act-kpi"></div>
+  <div class="row"><select id="act-role" aria-label="Filtrer par profil"><option value="">Tous les profils</option><option value="public">Visiteurs</option><option value="control">Contrôle</option><option value="admin">Administration</option></select><input id="act-q" placeholder="Rechercher (action, cible, détail)" style="flex:1;min-width:160px"></div>
+  <div id="activity" style="overflow-x:auto"></div></div></section>
+<section id="p-staff" class="hidden"><div class="card"><h2>Personnel et clés d'accès</h2>
+  <p class="meta">Comptes stockés dans la base « Personnel » (relationnelle). Seules les empreintes des clés sont conservées : une clé n'est affichée qu'une fois, à sa création. Une clé révoquée cesse de fonctionner immédiatement.</p>
+  <div class="row"><input id="st-nom" placeholder="Nom de l'agent ou de la borne" style="flex:1;min-width:160px"><input id="st-poste" placeholder="Poste (ex. Porte nord)" style="flex:1;min-width:140px"><select id="st-role" aria-label="Rôle du membre du personnel"><option value="control">Contrôle</option><option value="admin">Administration</option></select><button class="btn" id="st-add">Créer le compte</button></div>
+  <div id="st-new" class="hidden" style="margin-top:10px"></div>
+  <div id="st-list" style="overflow-x:auto;margin-top:10px"></div>
+  <h3 style="margin-top:16px">Journal des connexions et des comptes</h3><div id="st-log" style="overflow-x:auto"></div></div></section>
+<section id="p-bases" class="hidden"><div class="card"><h2>Bases de données par domaine</h2>
+  <p class="meta">Chaque domaine a sa base, du type adapté à son usage : relationnelle là où l'intégrité (argent, stock, comptes) prime, non relationnelle (documents) pour les écritures en rafale et les journaux.</p>
+  <div id="bases"></div></div></section>
+<section id="p-support" class="hidden"><div class="card"><h2>Messages du support</h2><div id="support"></div></div></section>
+</main>
+
+<script src="js/app-admin.js"></script>
+</body>
+</html>

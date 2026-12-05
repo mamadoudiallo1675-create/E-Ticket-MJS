@@ -1,0 +1,30 @@
+{
+  "_lisez-moi": "Événements OFFICIELS à domicile, vérifiés le 10 nov. 2026 sur le calendrier de la FEMAFOOT (femafoot.online/calendrier) : Mali–Rwanda le 13 nov. 2026 et Mali–Libéria le 27 mars 2027, Stade du 26 Mars, heure « TBD » (GMT = heure du Mali). Les heures ci-dessous (19:00 / 17:00) sont donc PROVISOIRES (heureConfirmee=false) : à remplacer dès la publication officielle. Matchs à l'extérieur non affichés (Rwanda–Mali 17 nov. à Kigali ; Cap-Vert–Mali 23 mars 2027). Les PRIX et CAPACITÉS par tribune ne sont pas publics : le Ministère/la FEMAFOOT doivent les fournir. Tant que 'tribunes' est vide, l'événement s'affiche « Billetterie bientôt ouverte ». Basketball : aucune rencontre à venir publiée par la FMBB (page consultée le 10 nov. 2026). Mise à jour : modifier ce fichier puis lancer « node deploy/import-events.js ».",
+  "evenements": [
+    {
+      "type": "Football",
+      "titre": "Mali – Rwanda",
+      "adv": "Éliminatoires CAN 2027 · Groupe K · J3",
+      "date": "2026-11-13T19:00",
+      "heureConfirmee": false,
+      "lieu": "Stade du 26 Mars, Bamako",
+      "tribunes": []
+    },
+    {
+      "type": "Football",
+      "titre": "Mali – Libéria",
+      "adv": "Éliminatoires CAN 2027 · Groupe K · J6",
+      "date": "2027-03-27T17:00",
+      "heureConfirmee": false,
+      "lieu": "Stade du 26 Mars, Bamako",
+      "tribunes": []
+    }
+  ],
+  "_exemple_tribunes": [
+    {
+      "nom": "Pelouse populaire",
+      "prix": 1000,
+      "stock": 0
+    }
+  ]
+}
