@@ -330,7 +330,7 @@ test('QR local : page servie sans dépendance externe', async () => {
 
 test('production : démarre avec le paiement manuel seul (pas de validation juridique exigée)', () => {
   const { spawnSync } = require('child_process');
-  const env = { ...process.env, NODE_ENV: 'production', BASE_URL: 'https://billets.exemple.ml', ADMIN_KEY: 'a'.repeat(30), CONTROL_KEY: 'b'.repeat(20), PORT: '0', DATABASE_URL: freshDb('pf') };
+  const env = { ...process.env, NODE_ENV: 'production', BASE_URL: 'https://billets.exemple.ml', ADMIN_KEY: 'a'.repeat(30), CONTROL_KEY: 'b'.repeat(20), TRUST_PROXY: '1', PORT: '0', DATABASE_URL: freshDb('pf') };
   delete env.PAIEMENT_EN_LIGNE; delete env.LEGAL_VALIDATED;
   const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(__dirname, 'server.js')], { env, encoding: 'utf8', timeout: 8000 });
   const out = r.stdout + r.stderr;
@@ -411,7 +411,7 @@ test('connexion du personnel : clés par défaut en développement, rôle renvoy
 });
 test('production : refuse les clés par défaut de développement', () => {
   const { spawnSync } = require('child_process');
-  const env = { ...process.env, NODE_ENV: 'production', BASE_URL: 'https://billets.exemple.ml', ADMIN_KEY: 'admin-eticket-2026-xxxxxxxxxxxx', CONTROL_KEY: 'controle-eticket-2026', PROVIDER_ORANGE: 'live', OM_MERCHANT_KEY: 'x', OM_AUTH_HEADER: 'Basic x', LEGAL_VALIDATED: '1', PORT: '0', DATABASE_URL: freshDb('pf2') };
+  const env = { ...process.env, NODE_ENV: 'production', BASE_URL: 'https://billets.exemple.ml', ADMIN_KEY: 'admin-eticket-2026-xxxxxxxxxxxx', CONTROL_KEY: 'controle-eticket-2026', PROVIDER_ORANGE: 'live', OM_MERCHANT_KEY: 'x', OM_AUTH_HEADER: 'Basic x', LEGAL_VALIDATED: '1', TRUST_PROXY: '1', PORT: '0', DATABASE_URL: freshDb('pf2') };
   const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(__dirname, 'server.js')], { env, encoding: 'utf8', timeout: 8000 });
   assert.notEqual(r.status, 0); assert.match(r.stderr + r.stdout, /clé par défaut/);
 });

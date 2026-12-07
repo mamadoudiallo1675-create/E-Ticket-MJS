@@ -582,6 +582,8 @@ function preflight() {
   if (usesDev && process.env.HOST && !/^(127\.0\.0\.1|localhost|::1)$/.test(process.env.HOST)) errs.push("Les clés de développement ne sont pas acceptées sur le réseau (HOST=" + process.env.HOST + ") : définissez ADMIN_KEY et CONTROL_KEY.");
   if (process.env.NODE_ENV !== 'production') return errs;
   if (!/^https:\/\//.test(process.env.BASE_URL || '')) errs.push('BASE_URL doit être une adresse https:// publique.');
+  // Derrière le proxy (Render, Caddy) : sans TRUST_PROXY=1, toutes les visites partagent l'adresse du proxy et les limites anti-abus deviennent globales.
+  if (process.env.TRUST_PROXY !== '1') errs.push('TRUST_PROXY=1 est requis en production (le serveur est derrière un proxy) : sinon les limites par visiteur sont partagées par tous.');
   if ((process.env.ADMIN_KEY || '').length < 24) errs.push('ADMIN_KEY doit faire au moins 24 caractères.');
   if (process.env.CONTROL_KEY && process.env.CONTROL_KEY.length < 16) errs.push('CONTROL_KEY doit faire au moins 16 caractères.');
   for (const k of Object.keys(DEV_KEYS)) if (process.env[k] === DEV_KEYS[k]) errs.push(`${k} utilise la clé par défaut de développement : choisissez-en une secrète.`);

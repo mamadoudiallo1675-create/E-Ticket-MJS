@@ -32,8 +32,6 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
-    "@netlify/database": "*",
-    "mongodb": "^6.0.0",
     "pg": "^8.23.1"
   }
 }
